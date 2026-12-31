@@ -1,12 +1,7 @@
 # Publishes tfg-nightly
 name: Deploy tfg-nightly to pypi
 
-on:
-  schedule:
-    # * is a special character in YAML so you have to quote this string
-    # runs daily at 00:30 am
-    - cron:  '30 0 * * *'
-
+on: workflow_dispatch
 jobs:
   deploy:
     if: github.repository == 'tensorflow/graphics'  # prevents action from running on forks
