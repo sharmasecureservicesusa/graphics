@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# Lint as: python3
 """A thin wrapper around the trimesh library for loading triangle meshes."""
 
 import os
@@ -37,6 +36,15 @@ class GFileResolver(trimesh.visual.resolvers.Resolver):
     with tf.io.gfile.GFile(os.path.join(self.directory, name), 'rb') as f:
       data = f.read()
     return data
+
+  def keys(self):
+    raise NotImplementedError('GFileResolver.keys not implemented')
+
+  def namespaced(self, namespace):
+    return GFileResolver(os.path.join(self.directory, namespace))
+
+  def write(self, name, data):
+    raise NotImplementedError('GFileResolver.write not implemented')
 
 
 def load(file_obj, file_type=None, **kwargs):

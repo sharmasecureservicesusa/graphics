@@ -18,7 +18,7 @@ from __future__ import division
 from __future__ import print_function
 
 from typing import Tuple, Union
-from six.moves import range
+from six.moves import range  # pyrefly: ignore[missing-source-for-stubs]
 import tensorflow as tf
 
 from tensorflow_graphics.math import sampling
@@ -145,7 +145,7 @@ def sample_1d(
     else:
       strategy_method = None
 
-    random_z_values = strategy_method(near, far, n_samples)
+    random_z_values = strategy_method(near, far, n_samples)  # pyrefly: ignore[not-callable]
     points3d = _points_from_z_values(ray_org, ray_dir, random_z_values)
     return points3d, random_z_values
 

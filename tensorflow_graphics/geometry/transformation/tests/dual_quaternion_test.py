@@ -229,41 +229,36 @@ class DualQuaternionTest(test_case.TestCase):
   def test_from_rotation_translation_jacobian_random(self):
     (euler_angles_init, translation_init
     ) = test_helpers.generate_random_test_euler_angles_translations()
-    rotation_init = rotation_matrix_3d.from_quaternion(
-        quaternion.from_euler(euler_angles_init))
+    rotation_init = quaternion.from_euler(euler_angles_init)
 
     self.assert_jacobian_is_finite_fn(dual_quaternion.from_rotation_translation,
                                       [rotation_init, translation_init])
 
-  def test_from_rotation_matrix_normalized_random(self):
+  def test_from_rotation_translation_normalized_random(self):
     (euler_angles, translation
     ) = test_helpers.generate_random_test_euler_angles_translations()
-    rotation = rotation_matrix_3d.from_quaternion(
-        quaternion.from_euler(euler_angles))
+    rotation = quaternion.from_euler(euler_angles)
 
     random_dual_quaternion = dual_quaternion.from_rotation_translation(
         rotation, translation)
 
     self.assertAllEqual(
         dual_quaternion.is_normalized(random_dual_quaternion),
-        np.ones(shape=rotation.shape[:-2] + (1,), dtype=bool))
+        np.ones(shape=rotation.shape[:-1] + (1,), dtype=bool))
 
-  def test_from_rotation_matrix_random(self):
+  def test_from_rotation_translation_random(self):
     (euler_angles_gt, translation_gt
     ) = test_helpers.generate_random_test_euler_angles_translations()
-    rotation_gt = rotation_matrix_3d.from_quaternion(
-        quaternion.from_euler(euler_angles_gt))
+    rotation_gt = quaternion.from_euler(euler_angles_gt)
 
     dual_quaternion_output = dual_quaternion.from_rotation_translation(
         rotation_gt, translation_gt)
-    dual_quaternion_real = dual_quaternion_output[..., 0:4]
-    dual_quaternion_dual = dual_quaternion_output[..., 4:8]
-    rotation = rotation_matrix_3d.from_quaternion(dual_quaternion_real)
-    translation = 2.0 * quaternion.multiply(
-        dual_quaternion_dual, quaternion.inverse(dual_quaternion_real))
-    translation = translation[..., 0:3]
 
-    self.assertAllClose(rotation_gt, rotation)
+    rotation, translation = dual_quaternion.to_rotation_translation(
+        dual_quaternion_output)
+
+    self.assertAllClose(rotation_matrix_3d.from_quaternion(rotation_gt),
+                        rotation_matrix_3d.from_quaternion(rotation))
     self.assertAllClose(translation_gt, translation)
 
   @flagsaver.flagsaver(tfg_add_asserts_to_graph=False)
@@ -288,20 +283,117 @@ class DualQuaternionTest(test_case.TestCase):
 
     self.assert_jacobian_is_finite_fn(to_translation, [rnd_dual_quaternion])
 
-  def test_to_rotation_matrix_random(self):
+  def test_to_rotation_translation_random(self):
     (euler_angles_gt, translation_gt
     ) = test_helpers.generate_random_test_euler_angles_translations()
-    rotation_gt = rotation_matrix_3d.from_quaternion(
-        quaternion.from_euler(euler_angles_gt))
+    rotation_gt = quaternion.from_euler(euler_angles_gt)
 
     dual_quaternion_output = dual_quaternion.from_rotation_translation(
         rotation_gt, translation_gt)
     rotation, translation = dual_quaternion.to_rotation_translation(
         dual_quaternion_output)
 
-    self.assertAllClose(rotation_gt,
+    self.assertAllClose(rotation_matrix_3d.from_quaternion(rotation_gt),
                         rotation_matrix_3d.from_quaternion(rotation))
     self.assertAllClose(translation_gt, translation)
+
+  def test_from_axis_angle_translation_normalized_random(self):
+    (random_axis,
+     random_angle,
+     random_translation
+     ) = test_helpers.generate_random_test_axis_angle_translation()
+
+    random_dual_quaternion = dual_quaternion.from_axis_angle_translation(
+        random_axis,
+        random_angle,
+        random_translation)
+
+    self.assertAllEqual(
+        dual_quaternion.is_normalized(random_dual_quaternion),
+        np.ones(shape=random_dual_quaternion.shape[:-1] + (1,), dtype=bool))
+
+  def test_from_axis_angle_translation_random(self):
+    (axis_gt,
+     angle_gt,
+     translation_gt
+    ) = test_helpers.generate_random_test_axis_angle_translation()
+
+    rotation_gt = quaternion.from_axis_angle(axis_gt, angle_gt)
+    dual_quaternion_output = dual_quaternion.from_axis_angle_translation(
+        axis_gt,
+        angle_gt,
+        translation_gt)
+
+    rotation, translation = dual_quaternion.to_rotation_translation(
+        dual_quaternion_output)
+
+    self.assertAllClose(rotation_gt, rotation)
+    self.assertAllClose(translation_gt, translation)
+
+  @parameterized.parameters(
+      ((8,),),
+      ((None, 8),),
+  )
+  def test_conjugate_dual_exception_not_raised(self, *shape):
+    self.assert_exception_is_not_raised(dual_quaternion.conjugate_dual, shape)
+
+  @parameterized.parameters(
+      ("must have exactly 8 dimensions", (3,)),)
+  def test_conjugate_dual_exception_raised(self, error_msg, *shape):
+    self.assert_exception_is_raised(
+        dual_quaternion.conjugate_dual,
+        error_msg, shape)
+
+  @flagsaver.flagsaver(tfg_add_asserts_to_graph=False)
+  def test_conjugate_dual_jacobian_preset(self):
+    x_init = test_helpers.generate_preset_test_dual_quaternions()
+    self.assert_jacobian_is_correct_fn(dual_quaternion.conjugate_dual, [x_init])
+
+  @flagsaver.flagsaver(tfg_add_asserts_to_graph=False)
+  def test_conjugate_dual_jacobian_random(self):
+    x_init = test_helpers.generate_random_test_dual_quaternions()
+    self.assert_jacobian_is_correct_fn(dual_quaternion.conjugate_dual, [x_init])
+
+  @flagsaver.flagsaver(tfg_add_asserts_to_graph=False)
+  def test_conjugate_dual_preset(self):
+    x_init = test_helpers.generate_preset_test_dual_quaternions()
+    x = tf.convert_to_tensor(value=x_init)
+    y = tf.convert_to_tensor(value=x_init)
+
+    x = dual_quaternion.conjugate_dual(x)
+    x_real, x_dual = tf.split(x, (4, 4), axis=-1)
+    y_real, y_dual = tf.split(y, (4, 4), axis=-1)
+
+    self.assertAllEqual(x_real, y_real)
+    self.assertAllEqual(x_dual, -y_dual)
+
+  @parameterized.parameters(
+      ((3,),),
+      ((None, 3),),
+  )
+  def test_point_to_dual_quaternion_dual_exception_not_raised(self, *shape):
+    self.assert_exception_is_not_raised(
+        dual_quaternion.point_to_dual_quaternion, shape)
+
+  @parameterized.parameters(
+      ("must have exactly 3 dimensions", (4,)),)
+  def test_point_to_dual_quaternion_exception_raised(self, error_msg, *shape):
+    self.assert_exception_is_raised(
+        dual_quaternion.point_to_dual_quaternion,
+        error_msg, shape)
+
+  @flagsaver.flagsaver(tfg_add_asserts_to_graph=False)
+  def test_point_to_dual_quaternion_preset(self):
+    points = test_helpers.generate_preset_test_translations()
+    dual_quaternions = dual_quaternion.point_to_dual_quaternion(points)
+
+    ones_vector = tf.ones_like(points)[..., 0]
+    zeros_vector = tf.zeros(tf.concat((tf.shape(points)[0:-1], [4]), -1),
+                            dtype=points.dtype)
+
+    self.assertAllEqual(dual_quaternions[..., 0], ones_vector)
+    self.assertAllEqual(dual_quaternions[..., 1:5], zeros_vector)
+    self.assertAllEqual(dual_quaternions[..., 5:8], points)
 
 
 if __name__ == "__main__":

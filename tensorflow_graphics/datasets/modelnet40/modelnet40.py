@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# Lint as: python3
 """ModelNet40 classification dataset from https://modelnet.cs.princeton.edu."""
 
 import os
@@ -58,7 +57,7 @@ class ModelNet40(tfds.core.GeneratorBasedBuilder):
 
   @staticmethod
   def load(*args, **kwargs):
-    return tfds.load('model_net40', *args, **kwargs)  # pytype: disable=wrong-arg-count
+    return tfds.load('model_net40', *args, **kwargs)
 
   def _info(self):
     return tfds.core.DatasetInfo(
@@ -81,13 +80,13 @@ class ModelNet40(tfds.core.GeneratorBasedBuilder):
     # Note: VALIDATION split was not provided by the authors
     return [
         tfds.core.SplitGenerator(
-            name=tfds.Split.TRAIN,
+            name=tfds.Split.TRAIN,  # pyrefly: ignore[missing-attribute]
             gen_kwargs=dict(
                 filename_list_path=os.path.join(
                     extracted_path,
                     'modelnet40_ply_hdf5_2048/train_files.txt'),)),
         tfds.core.SplitGenerator(
-            name=tfds.Split.TEST,
+            name=tfds.Split.TEST,  # pyrefly: ignore[missing-attribute]
             gen_kwargs=dict(
                 filename_list_path=os.path.join(
                     extracted_path,

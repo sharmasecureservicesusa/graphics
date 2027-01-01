@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# python3
 """Create Hourglass network architecture."""
 import gin
 import tensorflow as tf
@@ -211,7 +210,7 @@ class ClassificationHead(tf.keras.layers.Layer):
     for block in self._encoder:
       x = block(x)
     x = tf.reduce_mean(x, axis=[1, 2])
-    return {self.name: self._logits(x)}
+    return {self.name: self._logits(x)}  # pyrefly: ignore[not-callable]
 
 
 class Hourglass(tf.keras.Model):

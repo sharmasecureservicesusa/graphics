@@ -151,20 +151,20 @@ class GeometryNetwork:
   def load_checkpoint(self, checkpoint=None):
     """Load checkpoints."""
     if checkpoint is None:
-      latest_checkpoint = self.manager.latest_checkpoint
+      latest_checkpoint = self.manager.latest_checkpoint  # pyrefly: ignore[missing-attribute]
     else:
       latest_checkpoint = checkpoint
     if latest_checkpoint is not None:
       logging.info('Checkpoint %s restored', latest_checkpoint)
-      _ = self.checkpoint.restore(latest_checkpoint).expect_partial()
-      for a, b in zip(self.model_backup.variables,
-                      self.model.variables):
+      _ = self.checkpoint.restore(latest_checkpoint).expect_partial()  # pyrefly: ignore[missing-attribute]
+      for a, b in zip(self.model_backup.variables,  # pyrefly: ignore[missing-attribute]
+                      self.model.variables):  # pyrefly: ignore[missing-attribute]
         a.assign(b)
     else:
       logging.warning('No checkpoint was restored.')
 
   def reset_models(self):
-    for a, b in zip(self.model.variables,
-                    self.model_backup.variables):
+    for a, b in zip(self.model.variables,  # pyrefly: ignore[missing-attribute]
+                    self.model_backup.variables):  # pyrefly: ignore[missing-attribute]
       a.assign(b)
 

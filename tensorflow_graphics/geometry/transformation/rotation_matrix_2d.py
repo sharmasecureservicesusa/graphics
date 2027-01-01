@@ -35,7 +35,7 @@ from __future__ import print_function
 
 from typing import Optional
 
-from six.moves import range
+from six.moves import range  # pyrefly: ignore[missing-source-for-stubs]
 import tensorflow as tf
 
 from tensorflow_graphics.geometry.transformation import rotation_matrix_common

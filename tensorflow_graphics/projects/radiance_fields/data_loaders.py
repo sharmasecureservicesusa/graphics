@@ -88,7 +88,7 @@ def load_synthetic_nerf_dataset(dataset_dir: str = DATASETDIR,
 def _bytes_feature(value):
   """Returns a bytes_list from a string / byte."""
   if isinstance(value, type(tf.constant(0))):
-    value = value.numpy()  # pytype: disable=attribute-error
+    value = value.numpy()
   return tf.train.Feature(bytes_list=tf.train.BytesList(value=[value]))
 
 

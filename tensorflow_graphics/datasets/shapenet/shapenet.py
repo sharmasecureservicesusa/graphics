@@ -11,7 +11,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# Lint as: python3
 """Shapenet Core dataset."""
 
 from __future__ import absolute_import
@@ -123,21 +122,21 @@ class MeshConfig(ShapenetConfig):
 
     return [
         tfds.core.SplitGenerator(
-            name=tfds.Split.TRAIN,
+            name=tfds.Split.TRAIN,  # pyrefly: ignore[missing-attribute]
             gen_kwargs={
                 'base_dir': dl_manager.manual_dir,
                 'models': model_items['train']
             },
         ),
         tfds.core.SplitGenerator(
-            name=tfds.Split.TEST,
+            name=tfds.Split.TEST,  # pyrefly: ignore[missing-attribute]
             gen_kwargs={
                 'base_dir': dl_manager.manual_dir,
                 'models': model_items['test']
             },
         ),
         tfds.core.SplitGenerator(
-            name=tfds.Split.VALIDATION,
+            name=tfds.Split.VALIDATION,  # pyrefly: ignore[missing-attribute]
             gen_kwargs={
                 'base_dir': dl_manager.manual_dir,
                 'models': model_items['val']
@@ -145,7 +144,7 @@ class MeshConfig(ShapenetConfig):
         ),
     ]
 
-  def generate_examples(self, base_dir, models):
+  def generate_examples(self, base_dir, models):  # pyrefly: ignore[bad-override]
     """Yields examples.
 
     The structure of the examples:
@@ -201,7 +200,7 @@ class Shapenet(tfds.core.GeneratorBasedBuilder):
 
   @staticmethod
   def load(*args, **kwargs):
-    return tfds.load('shapenet', *args, **kwargs)  # pytype: disable=wrong-arg-count
+    return tfds.load('shapenet', *args, **kwargs)
 
   MANUAL_DOWNLOAD_INSTRUCTIONS = textwrap.dedent("""\
   manual_dir should contain the extracted ShapeNetCore.v2.zip archive.

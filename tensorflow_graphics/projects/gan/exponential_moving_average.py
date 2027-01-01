@@ -46,7 +46,7 @@ class ExponentialMovingAverage(tf.Module):
     Args:
       decay: The decay rate of the exponential moving average.
     """
-    self.averaged_variables: Sequence[tf.Variable] = None
+    self.averaged_variables: Sequence[tf.Variable] = None  # pyrefly: ignore[bad-assignment]
     self._decay = decay
 
   def _ema_assign_fn(self, variable: tf.Variable, value: tf.Tensor):
@@ -88,7 +88,7 @@ class ExponentialMovingAverage(tf.Module):
     if self.averaged_variables is None:
       with tf.init_scope():
         strategy = tf.distribute.get_strategy()
-        self.averaged_variables = []
+        self.averaged_variables = []  # pyrefly: ignore[bad-assignment]
 
         for variable in variables:
           with strategy.extended.colocate_vars_with(variable):

@@ -85,7 +85,7 @@ def get_noise_dimensions(
   return noise_dimensions
 
 
-def _create_noise_inputs(num_upsampling_blocks: int) -> List[tf.keras.Input]:
+def _create_noise_inputs(num_upsampling_blocks: int) -> List[tf.Tensor]:
   """Creates the noise input layers."""
   noise_dimensions = get_noise_dimensions(num_upsampling_blocks)
   noise_inputs = [
@@ -132,7 +132,7 @@ def create_synthesis_network(
       filters=upsampling_blocks_num_channels[0],
       kernel_size=3)((tensor, mapped_latent_code_input))
   if use_noise_inputs:
-    tensor = keras_layers.Noise()((tensor, noise_inputs[0]))
+    tensor = keras_layers.Noise()((tensor, noise_inputs[0]))  # pyrefly: ignore[unbound-name]
   else:
     tensor = keras_layers.Noise()(tensor)
   tensor = tf.keras.layers.LeakyReLU(alpha=relu_leakiness)(tensor)

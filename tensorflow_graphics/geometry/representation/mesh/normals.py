@@ -19,7 +19,7 @@ from __future__ import print_function
 
 import numpy as np
 
-from six.moves import range
+from six.moves import range  # pyrefly: ignore[missing-source-for-stubs]
 import tensorflow as tf
 
 from tensorflow_graphics.geometry.representation import triangle

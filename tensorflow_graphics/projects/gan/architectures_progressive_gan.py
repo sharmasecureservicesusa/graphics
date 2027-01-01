@@ -320,7 +320,7 @@ def create_discriminator(
     tensor = tf.keras.layers.AveragePooling2D()(tensor)
 
     if use_intermediate_inputs:
-      tensor = tf.keras.layers.Concatenate()([inputs[-index - 2], tensor])
+      tensor = tf.keras.layers.Concatenate()([inputs[-index - 2], tensor])  # pyrefly: ignore[unbound-name]
 
   tensor = create_conv_layer(
       use_fan_in_scaled_kernel=use_fan_in_scaled_kernels,
@@ -356,6 +356,6 @@ def create_discriminator(
   tensor = tf.keras.layers.Reshape((-1,))(tensor)
 
   if use_intermediate_inputs:
-    return tf.keras.Model(inputs=inputs, outputs=tensor, name=name)
+    return tf.keras.Model(inputs=inputs, outputs=tensor, name=name)  # pyrefly: ignore[unbound-name]
   else:
-    return tf.keras.Model(inputs=input_tensor, outputs=tensor, name=name)
+    return tf.keras.Model(inputs=input_tensor, outputs=tensor, name=name)  # pyrefly: ignore[unbound-name]
